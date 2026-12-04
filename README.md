@@ -34,7 +34,7 @@ print(transcript["transcript"])
 
 Every request needs an API key. There are two ways to get one:
 
-1. **Dashboard** - sign up at [getyoutubetranscript.com](https://getyoutubetranscript.com). Free tier: 100 credits, no card required.
+1. **Dashboard** - sign up at [getyoutubetranscript.com](https://getyoutubetranscript.com). See [pricing](https://getyoutubetranscript.com/pricing) for plans and credits.
 2. **Self-serve, in code** - use the `signup`/`verify_signup` helpers below. No key required for either call.
 
 ```python
@@ -304,7 +304,7 @@ client = Client(api_key="sk_live_...")
 result = client.get_transcript("https://www.youtube.com/watch?v=jNQXAC9IVRw", timestamps=True)
 ```
 
-The trade-off: it is a paid API with a free tier (each request uses credits), while `youtube-transcript-api` is free to run if you handle the blocking yourself.
+The trade-off: it is a paid API (each request uses credits, see [pricing](https://getyoutubetranscript.com/pricing)), while `youtube-transcript-api` is free to run if you handle the blocking yourself.
 
 ## Coming from youtube-transcript-api
 
