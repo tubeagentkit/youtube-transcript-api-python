@@ -113,7 +113,7 @@ def test_search_pagination_live(client: Client):
 def test_get_credits_live(client: Client):
     """Free endpoint - safe to run often."""
     result = client.get_credits()
-    assert result["plan"] in ("free", "monthly", "yearly")
+    assert isinstance(result["plan"], str) and result["plan"]
     assert isinstance(result["plan_credits_left"], int)
     assert isinstance(result["topup_credits_left"], int)
     assert result["total_credits_left"] == result["plan_credits_left"] + result["topup_credits_left"]

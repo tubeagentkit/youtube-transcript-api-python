@@ -903,8 +903,10 @@ class Client:
             ``topup_credits_left`` (purchased top-ups, spent only once the
             plan allowance is 0), ``total_credits_left`` (the two combined -
             check this one, not ``plan_credits_left`` alone, for the real
-            spendable balance), ``plan`` (one of ``"free"``, ``"monthly"``,
-            ``"yearly"``), and ``rate_limit_per_minute``.
+            spendable balance), ``plan`` (the plan slug, e.g. ``"free"``,
+            ``"monthly"``, ``"starter"`` or ``"lifetime"``; new plans can
+            appear, so don't treat it as a closed list), and
+            ``rate_limit_per_minute``.
 
         Raises:
             GetYouTubeTranscriptError: e.g. ``code="MISSING_API_KEY"``
