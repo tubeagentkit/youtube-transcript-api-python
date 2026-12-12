@@ -129,10 +129,10 @@ class Client:
     """Authenticated client for the GetYouTubeTranscript API.
 
     Args:
-        api_key: Your API key (``sk_live_...``). Get one free (100 credits,
-            no card) at https://getyoutubetranscript.com, or via the
-            self-serve :func:`signup` / :func:`verify_signup` flow in this
-            module, which needs no key at all.
+        api_key: Your API key (``sk_live_...``). Create one at
+            https://getyoutubetranscript.com/dashboard, or call
+            :func:`signup` then :func:`verify_signup` from this module to
+            create an account and key by email (no key needed for either).
         base_url: Override the API base URL. Defaults to the production
             endpoint; mainly useful for testing against a local/staging copy.
         timeout: Per-request timeout in seconds.
