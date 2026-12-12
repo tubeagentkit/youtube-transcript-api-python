@@ -314,7 +314,8 @@ class Client:
 
         Raises:
             GetYouTubeTranscriptError: the job's own error if it failed (e.g.
-                ``AI_FAILED``, ``AUDIO_UNAVAILABLE``; credits are refunded),
+                ``AI_FAILED``, ``AUDIO_UNAVAILABLE``, ``UPSTREAM_UNAVAILABLE``
+                (503); credits are refunded),
                 or ``JOB_NOT_FOUND`` (HTTP 404).
         """
         payload = self._get(

@@ -21,7 +21,7 @@ class GetYouTubeTranscriptError(Exception):
     Attributes:
         code: Machine-readable error code from the API's ``code`` field.
         message: Human-readable message from the API's ``message`` field.
-        status_code: HTTP status code (400/401/402/404/429/503), or 0 if the
+        status_code: HTTP status code (400/401/402/404/429/503/504), or 0 if the
             request never reached the server.
         response_body: The full parsed JSON error body, if any, for callers
             that need fields beyond ``code``/``message`` (e.g. ``RATE_LIMITED``
@@ -33,6 +33,10 @@ class GetYouTubeTranscriptError(Exception):
     AI transcript codes: ``LIVE_STREAM``, ``TOO_LONG``, ``AUDIO_UNAVAILABLE``
     (422), ``TOO_MANY_JOBS`` (429), ``AI_FAILED`` (502) and ``JOB_NOT_FOUND``
     (404).
+
+    Upstream codes: ``UPSTREAM_UNAVAILABLE`` (503) and ``UPSTREAM_TIMEOUT``
+    (504, YouTube did not answer within 25 seconds). Both are temporary and
+    safe to retry with back-off (no ``Retry-After`` header); never charged.
     """
 
     def __init__(

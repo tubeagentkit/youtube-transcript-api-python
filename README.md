@@ -117,7 +117,7 @@ if result["data"] is None:
     transcript = client.wait_for_transcript(job)       # or poll until done
 ```
 
-A failed job raises its error (`AI_FAILED`, `AUDIO_UNAVAILABLE`). Other AI errors: `LIVE_STREAM` and `TOO_LONG` (422), `TOO_MANY_JOBS` (429, 5 already in progress), and `PAYMENT_REQUIRED` (402) with `e.credits_required` set to what the transcript needs.
+A failed job raises its error (`AI_FAILED`, `AUDIO_UNAVAILABLE`, or `UPSTREAM_UNAVAILABLE` when the audio could not be downloaded); its credits are refunded. Other AI errors: `LIVE_STREAM` and `TOO_LONG` (422), `TOO_MANY_JOBS` (429, 5 already in progress), and `PAYMENT_REQUIRED` (402) with `e.credits_required` set to what the transcript needs.
 
 ### Batch: many videos at once
 
@@ -297,9 +297,11 @@ try:
 except GetYouTubeTranscriptError as e:
     print(e.code)          # e.g. "NOT_FOUND"
     print(e.message)       # human-readable message from the API
-    print(e.status_code)   # 400 / 401 / 402 / 404 / 429 / 503, or 0 for a local network failure
+    print(e.status_code)   # 400 / 401 / 402 / 404 / 429 / 503 / 504, or 0 for a local network failure
     print(e.response_body) # full parsed error body, e.g. {"creditsLeft": 0} on PAYMENT_REQUIRED
 ```
+
+`UPSTREAM_UNAVAILABLE` (503, a temporary problem reaching YouTube) and `UPSTREAM_TIMEOUT` (504, YouTube did not answer within 25 seconds) are safe to retry with back-off. The API sends no `Retry-After` header for them, and they are never charged. The SDK does not retry for you.
 
 ## Getting RequestBlocked or IpBlocked?
 
