@@ -206,7 +206,7 @@ shorts = client.list_channel_videos("@mkbhd", tab="shorts", sort="popular")
 
 Each playlist in `list_channel_playlists` has an `id` you can pass to `get_playlist`. `get_channel_banner` returns `has_banner`, `avatar`, and a `banner` with the `original` and `largest` URLs plus every crop in `sizes` (width, height, url).
 
-`get_channel_about` returns `total_views` and `videos` as exact integers, `subscribers` as YouTube's rounded number, `joined_date` as `YYYY-MM-DD` (UTC), plus `joined_text`, `country` and `links`; the numbers are `None` when the channel hides them. `get_channel_history` returns `tracking_since` and one point per UTC day, oldest first. Tracking starts the first time anyone looks a channel up, so a new channel starts with an empty `points` list and gains one point per day from then on.
+`get_channel_about` returns `total_views` and `videos` as exact integers, `subscribers` as YouTube's rounded number, `joined_date` as `YYYY-MM-DD` (UTC), plus `joined_text`, `country` and `links`; the numbers are `None` when the channel hides them. `get_channel_history` returns `tracking_since` and one point per UTC day, oldest first. Tracking starts the first time anyone looks a channel up: for a channel not tracked before, the call records today's numbers as the first point, and one point is added per day from then on.
 
 ```python
 history = client.get_channel_history("@mkbhd", days=90)

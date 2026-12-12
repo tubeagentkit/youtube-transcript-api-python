@@ -362,12 +362,13 @@ def test_get_channel_history_sends_days(client: Client):
 
 
 @responses.activate
-def test_get_channel_history_new_channel_omits_days(client: Client):
-    data = {"channel_id": "UC1", "tracking_since": None, "points": []}
+def test_get_channel_history_first_lookup_omits_days(client: Client):
+    point = {"date": "2026-12-12", "subscribers": 1000, "total_views": 50000, "videos": 12}
+    data = {"channel_id": "UC1", "tracking_since": "2026-12-12", "points": [point]}
     responses.add(responses.GET, f"{BASE_URL}/channel/history", json={"success": True, "data": data}, status=200)
     result = client.get_channel_history("UC1")
-    assert result["tracking_since"] is None
-    assert result["points"] == []
+    assert result["tracking_since"] == "2026-12-12"
+    assert result["points"] == [point]
     assert _query(responses.calls[0].request) == {"channel": ["UC1"]}
 
 

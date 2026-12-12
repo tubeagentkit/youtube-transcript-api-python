@@ -233,7 +233,7 @@ class ChannelHistory(TypedDict):
     """Result of :meth:`Client.get_channel_history`."""
 
     channel_id: str
-    tracking_since: Optional[str]  # first tracked day (YYYY-MM-DD); None if never looked up before
+    tracking_since: Optional[str]  # first tracked day (YYYY-MM-DD); None only when no numbers are recorded
     points: List[ChannelHistoryPoint]  # one per UTC day, oldest first
 
 
