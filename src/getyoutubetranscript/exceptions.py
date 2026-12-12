@@ -37,6 +37,9 @@ class GetYouTubeTranscriptError(Exception):
     Upstream codes: ``UPSTREAM_UNAVAILABLE`` (503) and ``UPSTREAM_TIMEOUT``
     (504, YouTube did not answer within 25 seconds). Both are temporary and
     safe to retry with back-off (no ``Retry-After`` header); never charged.
+    ``UPSTREAM_RATE_LIMITED`` (429) is a temporary capacity limit on our side,
+    unrelated to the key's plan limit (that is ``RATE_LIMITED``, also 429).
+    Retry it with back-off too: no ``Retry-After`` header, never charged.
     """
 
     def __init__(
