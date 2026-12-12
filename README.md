@@ -4,7 +4,7 @@
 [![Website](https://img.shields.io/badge/Website-getyoutubetranscript.com-FF3B00?style=for-the-badge)](https://getyoutubetranscript.com)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 
-The official Python SDK (`getyoutubetranscript`) for the [GetYouTubeTranscript](https://getyoutubetranscript.com) YouTube Transcript API. Get YouTube video transcripts, captions and subtitles (optionally with per-line timestamps) in Python without a Google API key, yt-dlp, or a headless browser. Get YouTube transcripts, search videos and channels, resolve channel handles, browse a channel's full upload history (videos, Shorts or live streams), list a channel's playlists and community posts, fetch its banner, search inside a channel, pull playlist contents, get video details, comments, related videos and estimated dislikes, get TikTok transcripts, and check your credit balance, all with one typed client.
+The official Python SDK (`getyoutubetranscript`) for the [GetYouTubeTranscript](https://getyoutubetranscript.com) YouTube Transcript API. Get YouTube video transcripts, captions and subtitles (optionally with per-line timestamps) in Python without a Google API key, yt-dlp, or a headless browser. Get YouTube transcripts, search videos and channels, resolve channel handles, browse a channel's full upload history (videos, Shorts or live streams), list a channel's playlists and community posts, fetch its banner, About panel (lifetime views, join date, country, links) and daily subscriber and view history, search inside a channel, pull playlist contents, get video details, comments, related videos and estimated dislikes, get TikTok transcripts, and check your credit balance, all with one typed client.
 
 Export transcripts as plain text, timed text, JSON, SRT or WebVTT, from Python or the `getyoutubetranscript` command line. Getting `RequestBlocked` or `IpBlocked` from `youtube-transcript-api` on a cloud server? See [below](#getting-requestblocked-or-ipblocked).
 
@@ -189,6 +189,8 @@ client.list_channel_videos("@mkbhd")        # full paginated upload history
 client.list_channel_playlists("@mkbhd")     # 1 credit - the channel's playlists
 client.list_channel_posts("@mkbhd")         # 1 credit - community posts
 client.get_channel_banner("@mkbhd")         # 1 credit - banner and avatar image URLs
+client.get_channel_about("@mkbhd")          # 1 credit - lifetime views, video count, join date, country, links
+client.get_channel_history("@mkbhd", days=30)  # 1 credit - daily subscribers, views and video count
 
 # Pagination (search_channel and the list_channel_* methods all work the same way)
 page = client.list_channel_videos("@mkbhd")
@@ -203,6 +205,14 @@ shorts = client.list_channel_videos("@mkbhd", tab="shorts", sort="popular")
 ```
 
 Each playlist in `list_channel_playlists` has an `id` you can pass to `get_playlist`. `get_channel_banner` returns `has_banner`, `avatar`, and a `banner` with the `original` and `largest` URLs plus every crop in `sizes` (width, height, url).
+
+`get_channel_about` returns `total_views` and `videos` as exact integers, `subscribers` as YouTube's rounded number, `joined_date` as `YYYY-MM-DD` (UTC), plus `joined_text`, `country` and `links`; the numbers are `None` when the channel hides them. `get_channel_history` returns `tracking_since` and one point per UTC day, oldest first. Tracking starts the first time anyone looks a channel up, so a new channel starts with an empty `points` list and gains one point per day from then on.
+
+```python
+history = client.get_channel_history("@mkbhd", days=90)
+for point in history["points"]:
+    print(point["date"], point["subscribers"], point["total_views"], point["videos"])
+```
 
 ### Videos
 

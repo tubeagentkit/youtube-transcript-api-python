@@ -316,6 +316,62 @@ def test_get_channel_banner(client: Client):
 
 
 @responses.activate
+def test_get_channel_about(client: Client):
+    data = {
+        "channel_id": "UCBJycsmduvYEL83R_U4JriQ",
+        "handle": "@mkbhd",
+        "subscribers": 21500000,
+        "total_views": 5953634115,
+        "videos": 1873,
+        "joined_date": "2008-03-21",
+        "joined_text": "Joined Mar 21, 2008",
+        "country": "United States",
+        "links": [{"title": "Twitter", "url": "twitter.com/MKBHD"}],
+    }
+    responses.add(responses.GET, f"{BASE_URL}/channel/about", json={"success": True, "data": data}, status=200)
+    result = client.get_channel_about("@mkbhd")
+    assert result == data
+    assert _query(responses.calls[0].request) == {"channel": ["@mkbhd"]}
+
+
+@responses.activate
+def test_get_channel_about_unknown_channel_raises(client: Client):
+    responses.add(
+        responses.GET,
+        f"{BASE_URL}/channel/about",
+        json={"success": False, "code": "TRANSCRIPT_NOT_FOUND", "message": "Channel not found."},
+        status=404,
+    )
+    with pytest.raises(GetYouTubeTranscriptError) as exc_info:
+        client.get_channel_about("@nobody-here")
+    assert exc_info.value.code == "TRANSCRIPT_NOT_FOUND"
+    assert exc_info.value.status_code == 404
+
+
+@responses.activate
+def test_get_channel_history_sends_days(client: Client):
+    data = {
+        "channel_id": "UCBJycsmduvYEL83R_U4JriQ",
+        "tracking_since": "2026-12-12",
+        "points": [{"date": "2026-12-12", "subscribers": 21500000, "total_views": 5953634115, "videos": 1873}],
+    }
+    responses.add(responses.GET, f"{BASE_URL}/channel/history", json={"success": True, "data": data}, status=200)
+    result = client.get_channel_history("@mkbhd", days=30)
+    assert result == data
+    assert _query(responses.calls[0].request) == {"channel": ["@mkbhd"], "days": ["30"]}
+
+
+@responses.activate
+def test_get_channel_history_new_channel_omits_days(client: Client):
+    data = {"channel_id": "UC1", "tracking_since": None, "points": []}
+    responses.add(responses.GET, f"{BASE_URL}/channel/history", json={"success": True, "data": data}, status=200)
+    result = client.get_channel_history("UC1")
+    assert result["tracking_since"] is None
+    assert result["points"] == []
+    assert _query(responses.calls[0].request) == {"channel": ["UC1"]}
+
+
+@responses.activate
 def test_get_related_videos(client: Client):
     data = {"video_id": "dQw4w9WgXcQ", "related": [{"id": "C6Vwl8bD33s", "title": "t", "channel": {"name": "n"}}]}
     responses.add(responses.GET, f"{BASE_URL}/video/related", json={"success": True, "data": data}, status=200)

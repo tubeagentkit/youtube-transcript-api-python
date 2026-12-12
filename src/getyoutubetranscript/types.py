@@ -203,6 +203,40 @@ class ChannelBanner(TypedDict, total=False):
     banner: ChannelBannerImages  # present only when has_banner is True
 
 
+class ChannelLink(TypedDict):
+    title: str
+    url: str
+
+
+class ChannelAbout(TypedDict):
+    """Result of :meth:`Client.get_channel_about`."""
+
+    channel_id: str
+    handle: str  # "@mkbhd", or "" when the channel has no handle
+    subscribers: Optional[int]  # rounded by YouTube, e.g. 21500000; None when hidden
+    total_views: Optional[int]  # exact lifetime views; None when hidden
+    videos: Optional[int]  # exact video count; None when hidden
+    joined_date: Optional[str]  # YYYY-MM-DD as YouTube shows it in UTC; None if unreadable
+    joined_text: str  # as YouTube wrote it, e.g. "Joined Mar 21, 2008"
+    country: str  # e.g. "United States"; "" when the channel set none
+    links: List[ChannelLink]
+
+
+class ChannelHistoryPoint(TypedDict):
+    date: str  # UTC day, YYYY-MM-DD
+    subscribers: Optional[int]
+    total_views: Optional[int]
+    videos: Optional[int]
+
+
+class ChannelHistory(TypedDict):
+    """Result of :meth:`Client.get_channel_history`."""
+
+    channel_id: str
+    tracking_since: Optional[str]  # first tracked day (YYYY-MM-DD); None if never looked up before
+    points: List[ChannelHistoryPoint]  # one per UTC day, oldest first
+
+
 class RelatedVideoChannel(TypedDict, total=False):
     name: str
     id: str

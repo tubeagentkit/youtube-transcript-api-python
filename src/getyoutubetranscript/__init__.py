@@ -14,7 +14,11 @@ from .formatters import format_transcript, to_json, to_srt, to_text, to_timed_te
 from .types import (
     BatchData,
     BatchItem,
+    ChannelAbout,
     ChannelBanner,
+    ChannelHistory,
+    ChannelHistoryPoint,
+    ChannelLink,
     ChannelPlaylist,
     ChannelPlaylistsPage,
     ChannelPost,
@@ -45,7 +49,11 @@ __version__ = "0.6.0"
 __all__ = [
     "BatchData",
     "BatchItem",
+    "ChannelAbout",
     "ChannelBanner",
+    "ChannelHistory",
+    "ChannelHistoryPoint",
+    "ChannelLink",
     "ChannelPlaylist",
     "ChannelPlaylistsPage",
     "ChannelPost",

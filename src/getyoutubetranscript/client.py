@@ -15,7 +15,9 @@ from .exceptions import GetYouTubeTranscriptError
 from .types import (
     BatchData,
     BatchItem,
+    ChannelAbout,
     ChannelBanner,
+    ChannelHistory,
     ChannelPlaylistsPage,
     ChannelPostsPage,
     ChannelSort,
@@ -755,6 +757,49 @@ class Client:
                 the channel doesn't exist.
         """
         return self._get("/channel/banner", {"channel": channel})["data"]
+
+    def get_channel_about(self, channel: str) -> ChannelAbout:
+        """Get a channel's About panel. 1 credit.
+
+        Args:
+            channel: Channel ``@handle``, URL, or ``UC...`` id.
+
+        Returns:
+            dict with ``channel_id``, ``handle``, ``subscribers`` (rounded by
+            YouTube), ``total_views`` (exact lifetime views), ``videos`` (exact
+            count), ``joined_date`` (``YYYY-MM-DD``, as YouTube shows it in
+            UTC), ``joined_text`` (e.g. ``"Joined Mar 21, 2008"``), ``country``
+            and ``links`` (each ``{title, url}``). The numbers and
+            ``joined_date`` are ``None`` when hidden.
+
+        Raises:
+            GetYouTubeTranscriptError: ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP
+                404) if the channel doesn't exist. Not charged.
+        """
+        return self._get("/channel/about", {"channel": channel})["data"]
+
+    def get_channel_history(self, channel: str, days: Optional[int] = None) -> ChannelHistory:
+        """Get a channel's daily subscribers, total views and video count. 1 credit.
+
+        Tracking starts the first time anyone looks a channel up, so a new
+        channel returns an empty ``points`` list and fills in one point per
+        day from then on.
+
+        Args:
+            channel: Channel ``@handle``, URL, or ``UC...`` id.
+            days: How many days back to return, 1-3650. The API defaults to 365.
+
+        Returns:
+            dict with ``channel_id``, ``tracking_since`` (first tracked day,
+            ``YYYY-MM-DD``, or ``None`` for a channel never looked up before)
+            and ``points``: one ``{date, subscribers, total_views, videos}``
+            per UTC day, oldest first.
+
+        Raises:
+            GetYouTubeTranscriptError: e.g. HTTP 404 if the channel doesn't
+                exist.
+        """
+        return self._get("/channel/history", {"channel": channel, "days": days})["data"]
 
     # -- videos -------------------------------------------------------------
 
