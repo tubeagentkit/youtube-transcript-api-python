@@ -40,6 +40,7 @@ class TranscriptData(_TranscriptFields, total=False):
     """Result of :meth:`Client.get_transcript`."""
 
     cached: bool  # True when served from the stored copy rather than fetched now; absent on AI transcripts
+    translated_to: str  # present only when translate was used; language_code stays the source track
 
 
 TranscriptMode = Literal["native", "auto", "generate"]

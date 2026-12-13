@@ -200,6 +200,7 @@ class Client:
         *,
         language: Optional[str] = None,
         timestamps: bool = False,
+        translate: Optional[str] = None,
         mode: Optional[TranscriptMode] = None,
         poll_interval: Optional[float] = None,
         wait_timeout: float = 1800.0,
@@ -215,6 +216,12 @@ class Client:
             timestamps: When ``True``, also return per-line timing in
                 ``segments``. Same 1 credit. The query param is only sent when
                 this is ``True``.
+            translate: Language code to machine-translate the transcript into
+                (e.g. ``"es"``, ``"de"``, ``"zh-CN"``). Each caption line is
+                translated in place, so ``segments`` timings stay aligned. The
+                result adds ``translated_to``; ``language_code`` stays the
+                source track. Same 1 credit. Cannot be combined with
+                ``mode="generate"`` or ``mode="auto"``. Only sent when given.
             mode: ``"native"`` (the API default: captions only, 1 credit),
                 ``"auto"`` (captions if the video has any, otherwise an AI
                 speech-to-text transcript) or ``"generate"`` (always AI). An
@@ -239,6 +246,7 @@ class Client:
             a list of ``{"start": float, "duration": float, "text": str}``
             (seconds), one per caption line. AI transcripts also have
             ``source`` (``"ai"``) and ``duration_seconds``, and no ``cached``.
+            With ``translate`` it also has ``translated_to``.
 
         Raises:
             GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
@@ -246,11 +254,15 @@ class Client:
                 mode also ``PAYMENT_REQUIRED`` (402, with ``credits_required``),
                 ``LIVE_STREAM`` / ``TOO_LONG`` / ``AUDIO_UNAVAILABLE`` (422),
                 ``TOO_MANY_JOBS`` (429) and ``AI_FAILED`` (502). Credits for a
-                failed AI transcript are refunded automatically.
+                failed AI transcript are refunded automatically. With
+                ``translate`` also ``UPSTREAM_RATE_LIMITED`` (429, a temporary
+                capacity limit; safe to retry with back-off).
             TimeoutError: if an AI transcript job isn't done within
                 ``wait_timeout``.
         """
-        result = self.start_transcript(video, language=language, timestamps=timestamps, mode=mode)
+        result = self.start_transcript(
+            video, language=language, timestamps=timestamps, translate=translate, mode=mode
+        )
         if result["data"] is not None:
             return result["data"]
         job = result.get("job")
@@ -268,6 +280,7 @@ class Client:
         *,
         language: Optional[str] = None,
         timestamps: bool = False,
+        translate: Optional[str] = None,
         mode: Optional[TranscriptMode] = None,
     ) -> TranscriptResult:
         """Make one ``GET /transcript`` call without waiting for an AI job.
@@ -288,6 +301,7 @@ class Client:
                 "v": video,
                 "language": language,
                 "timestamps": "true" if timestamps else None,
+                "translate": translate,
                 "mode": mode,
             },
         )

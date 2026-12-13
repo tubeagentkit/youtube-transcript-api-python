@@ -109,6 +109,55 @@ def test_get_transcript_omits_timestamps_by_default_and_when_false(client: Clien
 
 
 @responses.activate
+def test_get_transcript_translate_sends_param_and_returns_translated_to(client: Client):
+    responses.add(
+        responses.GET,
+        f"{BASE_URL}/transcript",
+        json={
+            "success": True,
+            "data": {"transcript": "Muy bien", "language_code": "en", "translated_to": "es"},
+        },
+        status=200,
+    )
+
+    result = client.get_transcript("jNQXAC9IVRw", translate="es", timestamps=True)
+
+    query = _query(responses.calls[0].request)
+    assert query["translate"] == ["es"]
+    assert query["timestamps"] == ["true"]
+    assert result["translated_to"] == "es"
+    assert result["language_code"] == "en"
+
+
+@responses.activate
+def test_start_transcript_translate_keeps_region_subtag(client: Client):
+    responses.add(
+        responses.GET,
+        f"{BASE_URL}/transcript",
+        json={"success": True, "data": {"transcript": "hi", "translated_to": "zh-CN"}},
+        status=200,
+    )
+
+    client.start_transcript("jNQXAC9IVRw", translate="zh-CN")
+
+    assert _query(responses.calls[0].request)["translate"] == ["zh-CN"]
+
+
+@responses.activate
+def test_get_transcript_omits_translate_by_default(client: Client):
+    responses.add(
+        responses.GET,
+        f"{BASE_URL}/transcript",
+        json={"success": True, "data": {"transcript": "hi"}},
+        status=200,
+    )
+
+    client.get_transcript("jNQXAC9IVRw")
+
+    assert "translate" not in _query(responses.calls[0].request)
+
+
+@responses.activate
 def test_get_transcript_omits_optional_language_when_not_given(client: Client):
     responses.add(
         responses.GET,

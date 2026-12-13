@@ -73,9 +73,17 @@ Every transcript also says where it came from:
 |---|---|
 | `language_code` | The caption track actually returned |
 | `requested_language` | What you asked for. If it differs from `language_code`, YouTube didn't have that language |
+| `translated_to` | The language you passed in `translate`. Present only when you used it |
 | `caption_type` | `"manual"` (uploaded by the creator), `"auto"` (YouTube speech recognition), `"ai"` (an AI transcript, see below), or `None` if unknown |
 | `cached` | `True` when served from the stored copy rather than fetched from YouTube just now. Absent on AI transcripts |
 | `fetched_at` | ISO 8601 time it was fetched from YouTube |
+
+Pass `translate` to machine-translate the transcript into another language (same 1 credit). Each caption line is translated in place, so `segments` timings stay aligned. The result adds `translated_to`; `language_code` stays the source track. It can't be combined with `mode="generate"` or `mode="auto"`.
+
+```python
+result = client.get_transcript("jNQXAC9IVRw", translate="es", timestamps=True)
+print(result["translated_to"], result["language_code"])  # "es en"
+```
 
 Not sure which languages a video has? `get_transcript_languages` lists them (1 credit per call) before you fetch a transcript:
 
