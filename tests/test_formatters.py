@@ -39,7 +39,7 @@ def test_timed_text_uses_player_clock():
 
 def test_srt_cues_numbering_and_rounding():
     assert to_srt(DATA) == (
-        "1\n00:00:00,000 --> 00:00:02,500\nhello world.\n\n"
+        "1\n00:00:00,000 --> 00:00:02,000\nhello world.\n\n"
         # 1.9996s rounds to 2.000s, never "00:00:01,1000"
         "2\n00:00:02,000 --> 00:00:03,000\ncafé --> next\n\n"
         "3\n01:02:05,250 --> 01:02:09,250\nan hour in\n"
@@ -49,10 +49,35 @@ def test_srt_cues_numbering_and_rounding():
 def test_vtt_header_dot_millis_and_escaped_arrow():
     assert to_vtt(DATA) == (
         "WEBVTT\n\n"
-        "00:00:00.000 --> 00:00:02.500\nhello world.\n\n"
+        "00:00:00.000 --> 00:00:02.000\nhello world.\n\n"
         "00:00:02.000 --> 00:00:03.000\ncafé --&gt; next\n\n"
         "01:02:05.250 --> 01:02:09.250\nan hour in\n"
     )
+
+
+def _timings(segments):
+    lines = to_srt({"segments": segments}).splitlines()
+    return [line for line in lines if " --> " in line]
+
+
+def test_auto_caption_lines_end_when_the_next_one_starts():
+    rolling = [
+        {"start": 0.0, "duration": 4.8, "text": "one"},
+        {"start": 2.0, "duration": 4.4, "text": "two"},
+        {"start": 4.8, "duration": 3.0, "text": "three"},
+    ]
+    assert _timings(rolling) == [
+        "00:00:00,000 --> 00:00:02,000",
+        "00:00:02,000 --> 00:00:04,800",
+        "00:00:04,800 --> 00:00:07,800",
+    ]
+    assert rolling[0]["duration"] == 4.8
+
+
+def test_a_rare_overlap_is_left_alone():
+    manual = [{"start": i * 3.0, "duration": 2.0, "text": str(i)} for i in range(10)]
+    manual[4]["duration"] = 5.0
+    assert _timings(manual)[4] == "00:00:12,000 --> 00:00:17,000"
 
 
 def test_json_round_trips_and_keeps_unicode():

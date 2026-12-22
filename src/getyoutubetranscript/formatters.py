@@ -12,12 +12,14 @@ Timed text, SRT and WebVTT need per-line timing, so fetch with ``timestamps=True
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, Dict, List, Mapping
+from typing import Any, Callable, Dict, List, Mapping, Tuple
 
 from .types import Segment
 
 FORMATS = ("text", "timed", "json", "srt", "vtt")
 TIMED_FORMATS = ("timed", "srt", "vtt")
+
+_ROLLING_OVERLAP_SHARE = 0.2
 
 
 def _segments(data: Mapping[str, Any]) -> List[Segment]:
@@ -37,11 +39,29 @@ def _clock(seconds: float, decimal_mark: str) -> str:
     return f"{hours:02d}:{minutes:02d}:{secs:02d}{decimal_mark}{millis:03d}"
 
 
+def _cue_times(segments: List[Segment]) -> List[Tuple[float, float]]:
+    """Start and end of each cue, without the overlap in YouTube's auto captions.
+
+    Auto-caption lines stay on screen while the next one scrolls in, so most of them
+    overlap and players stack them. When at least a fifth of the lines overlap, each one
+    ends where the next starts. A rare overlap (two people talking) is left alone.
+    """
+    times = [(float(s["start"]), float(s["start"]) + float(s["duration"])) for s in segments]
+    following = [start for start, _ in times[1:]]
+    overlaps = [start < nxt < end for (start, end), nxt in zip(times, following)]
+    if not any(overlaps) or sum(overlaps) < len(overlaps) * _ROLLING_OVERLAP_SHARE:
+        return times
+    trimmed = [
+        (start, nxt if overlap else end)
+        for (start, end), nxt, overlap in zip(times, following, overlaps)
+    ]
+    return trimmed + times[-1:]
+
+
 def _cues(data: Mapping[str, Any], decimal_mark: str) -> List[str]:
+    segments = _segments(data)
     cues = []
-    for segment in _segments(data):
-        start = float(segment["start"])
-        end = start + float(segment["duration"])
+    for segment, (start, end) in zip(segments, _cue_times(segments)):
         timing = f"{_clock(start, decimal_mark)} --> {_clock(end, decimal_mark)}"
         cues.append(f"{timing}\n{segment['text'].strip()}")
     return cues
