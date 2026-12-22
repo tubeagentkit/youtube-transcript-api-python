@@ -301,9 +301,9 @@ from getyoutubetranscript import Client, GetYouTubeTranscriptError
 client = Client(api_key="sk_live_...")
 
 try:
-    client.get_transcript("no-captions-here")
+    client.get_transcript("VIDEO_ID")  # say, a video with captions turned off
 except GetYouTubeTranscriptError as e:
-    print(e.code)          # e.g. "NOT_FOUND"
+    print(e.code)          # e.g. "TRANSCRIPT_DISABLED"
     print(e.message)       # human-readable message from the API
     print(e.status_code)   # 400 / 401 / 402 / 404 / 429 / 503 / 504, or 0 for a local network failure
     print(e.response_body) # full parsed error body, e.g. {"creditsLeft": 0} on PAYMENT_REQUIRED
@@ -312,6 +312,29 @@ except GetYouTubeTranscriptError as e:
 `UPSTREAM_UNAVAILABLE` (503, a temporary problem reaching YouTube) and `UPSTREAM_TIMEOUT` (504, YouTube did not answer within 25 seconds) are safe to retry with back-off. The API sends no `Retry-After` header for them, and they are never charged. The SDK does not retry for you.
 
 `UPSTREAM_RATE_LIMITED` (429) is a temporary capacity limit on our side, unrelated to your key's plan limit. It shares the 429 status with `RATE_LIMITED` (your plan's per-minute limit), so branch on `e.code`, not `e.status_code`. Retry it with back-off; it sends no `Retry-After` header (only `RATE_LIMITED` does) and is never charged.
+
+### Videos that cannot be read
+
+When a video has no transcript to return, the API answers 404 with a stable `code`, and the request is not charged:
+
+| The video | `e.code` |
+| --- | --- |
+| has captions turned off | `TRANSCRIPT_DISABLED` |
+| is age-restricted, private, members-only or removed | `VIDEO_UNAVAILABLE` |
+
+`VIDEO_UNAVAILABLE` is one code for all of those cases. `e.message` says which one when that is known, for example "This video is age-restricted, and YouTube only shows it to signed-in adults." The message is written for people and may be reworded, so branch on `e.code` and log or show `e.message`:
+
+```python
+try:
+    transcript = client.get_transcript(video_id)
+except GetYouTubeTranscriptError as e:
+    if e.code in ("TRANSCRIPT_DISABLED", "VIDEO_UNAVAILABLE"):
+        print(f"skipping {video_id}: {e.message}")  # retrying right away will not help
+    else:
+        raise
+```
+
+A list of every code, with the matching `youtube-transcript-api` exception, is in [YouTube transcript API errors explained](https://getyoutubetranscript.com/blog/youtube-transcript-api-errors-explained).
 
 ## Getting RequestBlocked or IpBlocked?
 
