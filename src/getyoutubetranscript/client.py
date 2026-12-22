@@ -249,7 +249,7 @@ class Client:
             With ``translate`` it also has ``translated_to``.
 
         Raises:
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the video has no transcript/captions available. With an AI
                 mode also ``PAYMENT_REQUIRED`` (402, with ``credits_required``),
                 ``LIVE_STREAM`` / ``TOO_LONG`` / ``AUDIO_UNAVAILABLE`` (422),
@@ -588,7 +588,7 @@ class Client:
             dict with ``channel_id``, ``title``, ``handle``, ``resolved_via``.
 
         Raises:
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 no channel matches.
         """
         payload = self._get("/resolve", {"handle": handle})
@@ -609,7 +609,7 @@ class Client:
             The field set may grow over time - treat it as loosely typed.
 
         Raises:
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the channel doesn't exist.
         """
         payload = self._get("/channel/latest", {"channel": channel})
@@ -699,7 +699,7 @@ class Client:
 
         Raises:
             ValueError: if neither ``channel`` nor ``continuation`` is given.
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the channel doesn't exist.
         """
         return self._get_channel_page(
@@ -725,7 +725,7 @@ class Client:
 
         Raises:
             ValueError: if neither ``channel`` nor ``continuation`` is given.
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the channel doesn't exist.
         """
         return self._get_channel_page(
@@ -751,7 +751,7 @@ class Client:
 
         Raises:
             ValueError: if neither ``channel`` nor ``continuation`` is given.
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the channel doesn't exist.
         """
         return self._get_channel_page("list_channel_posts", "/channel/posts", channel, continuation)
@@ -768,7 +768,7 @@ class Client:
             the ``original`` and ``largest`` URLs plus every crop in ``sizes``.
 
         Raises:
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the channel doesn't exist.
         """
         return self._get("/channel/banner", {"channel": channel})["data"]
@@ -922,7 +922,7 @@ class Client:
 
         Raises:
             ValueError: if neither ``list_id`` nor ``continuation`` is given.
-            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404) if
+            GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
                 the playlist is missing, private, or deleted.
         """
         if not list_id and not continuation:
