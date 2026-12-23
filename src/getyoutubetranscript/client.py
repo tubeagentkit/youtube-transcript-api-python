@@ -7,7 +7,7 @@ OpenAPI spec:  https://getyoutubetranscript.com/openapi.json
 from __future__ import annotations
 
 import time
-from typing import Any, Optional, Sequence, Union
+from typing import Any, Literal, Optional, Sequence, Union
 
 import requests
 
@@ -22,6 +22,10 @@ from .types import (
     ChannelPostsPage,
     ChannelSort,
     ChannelTab,
+    FileTranscript,
+    FileTranscriptFormat,
+    FileTranscriptList,
+    FileTranscriptStarted,
     RelatedVideosData,
     TikTokTranscript,
     TranscriptData,
@@ -952,6 +956,113 @@ class Client:
                 the video has no captions or doesn't exist.
         """
         return self._get("/tiktok/transcript", {"url": url})["data"]
+
+    # -- your audio and video files --------------------------------------
+
+    def transcribe_file(
+        self,
+        url: str,
+        *,
+        title: Optional[str] = None,
+        language: Optional[str] = None,
+        callback_url: Optional[str] = None,
+    ) -> FileTranscriptStarted:
+        """Start a speech-to-text transcript of an audio or video file from a link.
+
+        Returns at once (HTTP 202); read the result with
+        :meth:`get_file_transcript`. Costs 3 credits per minute of audio,
+        rounded up, charged when the transcript is done. A failed transcript
+        is not charged. Files up to 2 GB or 4 hours.
+
+        Args:
+            url: Direct https link to the audio or video file. Not a web page
+                and not a YouTube link (use :meth:`get_transcript` for YouTube).
+            title: Up to 200 characters. Defaults to the file name in the link.
+            language: Language code such as ``"en"``. Detected when omitted.
+            callback_url: A Zapier callback address
+                (``https://hooks.zapier.com/...`` only). The finished or failed
+                record is POSTed there once, in the same shape as
+                :meth:`get_file_transcript` returns.
+
+        Returns:
+            dict with ``transcript_id`` and ``status`` (``"queued"``).
+
+        Raises:
+            GetYouTubeTranscriptError: e.g. ``code="BAD_LINK"`` (HTTP 400) for
+                a link that isn't https, is a web page or is a YouTube link,
+                ``code="BAD_REQUEST"`` (HTTP 400), or
+                ``code="PAYMENT_REQUIRED"`` (HTTP 402) with no credits left.
+        """
+        payload = self._post(
+            "/files/transcribe",
+            {"url": url, "title": title, "language": language, "callback_url": callback_url},
+        )
+        return payload["data"]
+
+    def get_file_transcript(
+        self, transcript_id: str, *, format: Optional[FileTranscriptFormat] = None
+    ) -> FileTranscript:
+        """Status and text of one file transcript. Free.
+
+        Args:
+            transcript_id: The ``transcript_id`` from :meth:`transcribe_file`,
+                or of any file transcript on the account.
+            format: How ``text`` is written: ``"text"`` (the API default, one
+                block), ``"timestamps"``, ``"srt"`` or ``"vtt"``. Only sent
+                when given.
+
+        Returns:
+            dict with ``transcript_id``, ``status`` (``"queued"``,
+            ``"running"``, ``"done"`` or ``"failed"``), ``status_text``,
+            ``source`` (``"upload"`` or ``"link"``), ``title``, ``language``,
+            ``duration_seconds``, ``credits_charged``, ``created_at``,
+            ``finished_at``, ``error`` and ``text``. Every key is present;
+            empty ones are ``None``. ``text`` is a string once ``status`` is
+            ``"done"``. A failed transcript is returned, not raised: ``status``
+            is ``"failed"`` and ``error`` is ``{"code", "message"}`` (e.g.
+            ``NO_SPEECH``, ``TOO_LONG`` or ``BAD_LINK``).
+
+        Raises:
+            GetYouTubeTranscriptError: e.g. ``code="NOT_FOUND"`` (HTTP 404)
+                when no transcript with this id is on the account.
+        """
+        payload = self._get("/files/transcript", {"id": transcript_id, "format": format})
+        return payload["data"]
+
+    def list_file_transcripts(
+        self,
+        *,
+        status: Optional[Literal["done"]] = None,
+        limit: Optional[int] = None,
+        include_text: bool = False,
+    ) -> FileTranscriptList:
+        """List the account's file transcripts, newest first. Free.
+
+        Covers transcripts started from any key, the website and the MCP
+        connector.
+
+        Args:
+            status: ``"done"`` for finished transcripts only, most recently
+                finished first. Only sent when given.
+            limit: 1-100 (the API default is 20), at most 10 with
+                ``include_text``. Only sent when given.
+            include_text: Fill in each record's ``text``. The query param is
+                only sent when this is ``True``.
+
+        Returns:
+            dict with ``transcripts``, a list of the same records as
+            :meth:`get_file_transcript` returns (``text`` is ``None`` unless
+            ``include_text``).
+
+        Raises:
+            GetYouTubeTranscriptError: e.g. ``code="BAD_REQUEST"`` (HTTP 400)
+                for invalid parameters.
+        """
+        payload = self._get(
+            "/files",
+            {"status": status, "limit": limit, "include_text": "true" if include_text else None},
+        )
+        return payload["data"]
 
     # -- account -----------------------------------------------------------
 

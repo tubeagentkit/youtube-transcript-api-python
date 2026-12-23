@@ -4,7 +4,7 @@
 [![Website](https://img.shields.io/badge/Website-getyoutubetranscript.com-FF3B00?style=for-the-badge)](https://getyoutubetranscript.com)
 [![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org)
 
-The official Python SDK (`getyoutubetranscript`) for the [GetYouTubeTranscript](https://getyoutubetranscript.com) YouTube Transcript API. Get YouTube video transcripts, captions and subtitles (optionally with per-line timestamps) in Python without a Google API key, yt-dlp, or a headless browser. Get YouTube transcripts, search videos and channels, resolve channel handles, browse a channel's full upload history (videos, Shorts or live streams), list a channel's playlists and community posts, fetch its banner, About panel (lifetime views, join date, country, links) and daily subscriber and view history, search inside a channel, pull playlist contents, get video details, comments, related videos and estimated dislikes, get TikTok transcripts, and check your credit balance, all with one typed client.
+The official Python SDK (`getyoutubetranscript`) for the [GetYouTubeTranscript](https://getyoutubetranscript.com) YouTube Transcript API. Get YouTube video transcripts, captions and subtitles (optionally with per-line timestamps) in Python without a Google API key, yt-dlp, or a headless browser. Get YouTube transcripts, search videos and channels, resolve channel handles, browse a channel's full upload history (videos, Shorts or live streams), list a channel's playlists and community posts, fetch its banner, About panel (lifetime views, join date, country, links) and daily subscriber and view history, search inside a channel, pull playlist contents, get video details, comments, related videos and estimated dislikes, get TikTok transcripts, transcribe your own audio and video files from a link, and check your credit balance, all with one typed client.
 
 Export transcripts as plain text, timed text, JSON, SRT or WebVTT, from Python or the `getyoutubetranscript` command line. Getting `RequestBlocked` or `IpBlocked` from `youtube-transcript-api` on a cloud server? See [below](#getting-requestblocked-or-ipblocked).
 
@@ -268,6 +268,31 @@ for segment in tiktok["segments"]:
 ```
 
 `get_tiktok_transcript` takes a full video URL, a short link (`vm.tiktok.com/...`) or the numeric video ID. Each segment has `start` (seconds) and `text`, but no `duration`. `description` is the video's caption, cut to 500 characters. A `GetYouTubeTranscriptError` with `code="TRANSCRIPT_NOT_FOUND"` (HTTP 404) means the video has no captions or does not exist; that call is not charged.
+
+### Your audio and video files
+
+```python
+import time
+
+started = client.transcribe_file("https://example.com/podcast/episode-12.mp3", title="Episode 12")
+record = client.get_file_transcript(started["transcript_id"])  # free
+while record["status"] in ("queued", "running"):
+    time.sleep(10)
+    record = client.get_file_transcript(started["transcript_id"])
+
+if record["status"] == "done":
+    print(record["duration_seconds"], record["credits_charged"], record["text"][:80])
+else:
+    print(record["error"]["code"], record["error"]["message"])  # e.g. NO_SPEECH, TOO_LONG, BAD_LINK
+
+client.list_file_transcripts(status="done", limit=10, include_text=True)  # free, {"transcripts": [...]}
+```
+
+`transcribe_file` takes a direct https link to an audio or video file (not a web page, and not a YouTube link: use `get_transcript` for those), up to 2 GB or 4 hours. It answers at once with a `transcript_id`. The transcript costs 3 credits per minute of audio, rounded up, charged when it is done; a failed transcript is not charged. `language` is detected when left out.
+
+`get_file_transcript` returns the record with `status` `"queued"`, `"running"`, `"done"` or `"failed"`. Every key is always present, with `None` for empty values, and `text` is filled in once the status is `"done"` (`format="timestamps"`, `"srt"` or `"vtt"` to change how it is written). A failed transcript does not raise: it comes back with `status="failed"` and `error` set. An id that is not on your account raises `GetYouTubeTranscriptError` with `code="NOT_FOUND"` (HTTP 404).
+
+`list_file_transcripts` lists every file transcript on the account (from any key, the website and the MCP connector), newest first. With `status="done"` it lists finished ones only, most recently finished first. `limit` is 1-100 (default 20), at most 10 with `include_text=True`.
 
 ### Account
 

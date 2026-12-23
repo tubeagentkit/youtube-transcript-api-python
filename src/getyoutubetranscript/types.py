@@ -350,3 +350,44 @@ class TikTokTranscript(TypedDict, total=False):
     language: str  # caption language, e.g. "eng-US"
     auto_generated: bool
     segments: List[TikTokSegment]
+
+
+FileTranscriptStatus = Literal["queued", "running", "done", "failed"]
+
+FileTranscriptFormat = Literal["text", "timestamps", "srt", "vtt"]
+"""How ``text`` is written in :meth:`Client.get_file_transcript`. ``text`` (the default) is one block."""
+
+
+class FileTranscriptStarted(TypedDict):
+    """Result of :meth:`Client.transcribe_file`."""
+
+    transcript_id: str  # pass to get_file_transcript
+    status: Literal["queued"]
+
+
+class FileTranscriptError(TypedDict):
+    code: str  # e.g. "NO_SPEECH", "TOO_LONG", "BAD_LINK"
+    message: str
+
+
+class FileTranscript(TypedDict):
+    """One audio or video file transcript. Every key is always present; empty values are ``None``."""
+
+    transcript_id: str
+    status: FileTranscriptStatus
+    status_text: Optional[str]  # progress note while queued or running
+    source: Literal["upload", "link"]  # uploaded on the website or MCP connector, or sent as a link
+    title: Optional[str]
+    language: Optional[str]  # e.g. "en"; detected when not given
+    duration_seconds: Optional[int]  # audio length, known once the file is read
+    credits_charged: Optional[int]  # charged when the transcript is done; failed ones are free
+    created_at: str  # ISO 8601
+    finished_at: Optional[str]  # ISO 8601, once done or failed
+    error: Optional[FileTranscriptError]  # set only when status is "failed"
+    text: Optional[str]  # the transcript once done; None before, and in list_file_transcripts without include_text
+
+
+class FileTranscriptList(TypedDict):
+    """Result of :meth:`Client.list_file_transcripts`."""
+
+    transcripts: List[FileTranscript]

@@ -10,8 +10,8 @@ To run these yourself:
     pytest tests/live -v
 
 Credit cost per run: the paid tests below (``get_transcript``, ``search``,
-``batch``) each spend 1 credit. The channel and credits tests are free
-endpoints. If you're testing against a shared/limited key, run a subset
+``batch``) each spend 1 credit. The channel, credits and file transcript
+tests are free endpoints. If you're testing against a shared/limited key, run a subset
 with ``pytest tests/live -k transcript`` etc.
 """
 
@@ -118,6 +118,23 @@ def test_get_credits_live(client: Client):
     assert isinstance(result["topup_credits_left"], int)
     assert result["total_credits_left"] == result["plan_credits_left"] + result["topup_credits_left"]
     assert isinstance(result["rate_limit_per_minute"], int)
+
+
+def test_list_file_transcripts_live(client: Client):
+    """Free endpoint - every record has the documented keys."""
+    result = client.list_file_transcripts(limit=5)
+    assert isinstance(result["transcripts"], list)
+    for record in result["transcripts"]:
+        assert record["status"] in ("queued", "running", "done", "failed")
+        assert "text" in record and record["text"] is None
+
+
+def test_get_file_transcript_unknown_id_live(client: Client):
+    """Free endpoint - an id that is not on the account answers NOT_FOUND."""
+    with pytest.raises(GetYouTubeTranscriptError) as exc_info:
+        client.get_file_transcript("00000000-0000-4000-8000-000000000000")
+    assert exc_info.value.code == "NOT_FOUND"
+    assert exc_info.value.status_code == 404
 
 
 def test_invalid_api_key_raises_typed_error():
