@@ -352,7 +352,7 @@ class TikTokTranscript(TypedDict, total=False):
     segments: List[TikTokSegment]
 
 
-FileTranscriptStatus = Literal["queued", "running", "done", "failed"]
+FileTranscriptStatus = Literal["awaiting_upload", "uploading", "queued", "running", "done", "failed"]
 
 FileTranscriptFormat = Literal["text", "timestamps", "srt", "vtt"]
 """How ``text`` is written in :meth:`Client.get_file_transcript`. ``text`` (the default) is one block."""
