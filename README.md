@@ -347,7 +347,7 @@ When a video has no transcript to return, the API answers 404 with a stable `cod
 | has captions turned off | `TRANSCRIPT_DISABLED` |
 | is age-restricted, private, members-only or removed | `VIDEO_UNAVAILABLE` |
 
-`VIDEO_UNAVAILABLE` is one code for all of those cases. `e.message` says which one when that is known, for example "This video is age-restricted, and YouTube only shows it to signed-in adults." The message is written for people and may be reworded, so branch on `e.code` and log or show `e.message`:
+`VIDEO_UNAVAILABLE` is one code for all of those cases. When YouTube states the cause, the error body also has a `reason` field, `e.response_body.get("reason")`: `private`, `age_restricted`, `members_only` or `removed`. It is missing when the cause is not stated (region-blocked videos, for example). `e.message` is written for people and may be reworded, so branch on `e.code` and `reason`, and log or show `e.message`:
 
 ```python
 try:
