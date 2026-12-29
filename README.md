@@ -363,7 +363,7 @@ A list of every code, with the matching `youtube-transcript-api` exception, is i
 
 ## Getting RequestBlocked or IpBlocked?
 
-If you use the open source `youtube-transcript-api` library, you have probably seen `RequestBlocked` or `IpBlocked` once your code runs on a server. YouTube blocks most IP addresses that belong to cloud providers (AWS, Google Cloud, Azure and others), and can also block a home IP that makes many requests. That library's own docs recommend rotating residential proxies as the workaround. With rotating proxies a block can also arrive as a `requests` error instead: [errors your except clause can miss](https://github.com/tubeagentkit/youtube-transcript-errors#errors-your-except-clause-can-miss).
+If you use the open source `youtube-transcript-api` library, you have probably seen `RequestBlocked` or `IpBlocked` once your code runs on a server. YouTube blocks most IP addresses that belong to cloud providers (AWS, Google Cloud, Azure and others), and can also block a home IP that makes many requests. That library's own docs recommend rotating residential proxies as the workaround. With `WebshareProxyConfig` a block arrives as a `requests` error instead: [errors your except clause can miss](https://github.com/tubeagentkit/youtube-transcript-errors#errors-your-except-clause-can-miss).
 
 This SDK calls the GetYouTubeTranscript API instead of YouTube, so YouTube never sees your server's IP. There are no proxies to buy, rotate or debug, and the same code works on your laptop, a VPS, a serverless function or a CI job:
 
