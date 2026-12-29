@@ -363,7 +363,7 @@ A list of every code, with the matching `youtube-transcript-api` exception, is i
 
 ## Getting RequestBlocked or IpBlocked?
 
-If you use the open source `youtube-transcript-api` library, you have probably seen `RequestBlocked` or `IpBlocked` once your code runs on a server. YouTube blocks most IP addresses that belong to cloud providers (AWS, Google Cloud, Azure and others), and can also block a home IP that makes many requests. That library's own docs recommend rotating residential proxies as the workaround.
+If you use the open source `youtube-transcript-api` library, you have probably seen `RequestBlocked` or `IpBlocked` once your code runs on a server. YouTube blocks most IP addresses that belong to cloud providers (AWS, Google Cloud, Azure and others), and can also block a home IP that makes many requests. That library's own docs recommend rotating residential proxies as the workaround. With rotating proxies a block can also arrive as a `requests` error instead: [errors your except clause can miss](https://github.com/tubeagentkit/youtube-transcript-errors#errors-your-except-clause-can-miss).
 
 This SDK calls the GetYouTubeTranscript API instead of YouTube, so YouTube never sees your server's IP. There are no proxies to buy, rotate or debug, and the same code works on your laptop, a VPS, a serverless function or a CI job:
 
@@ -378,7 +378,7 @@ The trade-off: it is a paid API (each request uses credits, see [pricing](https:
 
 ## Coming from youtube-transcript-api
 
-The segment shape is the same (`text`, `start`, `duration`, in seconds), so most code ports directly.
+The segment shape is the same (`text`, `start`, `duration`, in seconds), so most code ports directly. Staying with the free library, but an old script fails with `has no attribute 'get_transcript'`? See [the one-line fix](https://github.com/tubeagentkit/youtube-transcript-errors#errors-from-code-written-for-an-older-version).
 
 | youtube-transcript-api | getyoutubetranscript |
 | --- | --- |
