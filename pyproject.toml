@@ -4,15 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "getyoutubetranscript"
-version = "0.8.0"
-description = "YouTube transcript API for Python: get YouTube video transcripts, captions and subtitles with timestamps, search YouTube, and list channel and playlist videos. No proxies or headless browser."
+version = "0.8.1"
+description = "YouTube transcript API for Python: get YouTube video transcripts, captions and subtitles with timestamps, read comments and video details, search YouTube, and list channel and playlist videos. No proxies or headless browser."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "tubeagentkit" }]
 keywords = [
     "youtube", "youtube-transcript", "youtube-transcripts", "youtube-transcript-api", "transcript", "transcripts",
-    "captions", "subtitles", "youtube-captions", "youtube-subtitles", "timestamps", "youtube-api", "youtube-search",
+    "captions", "subtitles", "youtube-captions", "youtube-subtitles", "timestamps", "youtube-api", "youtube-search", "youtube-comments", "youtube-metadata",
     "srt", "webvtt", "vtt", "cli",
     "llm", "rag", "ai", "api-client", "sdk",
 ]

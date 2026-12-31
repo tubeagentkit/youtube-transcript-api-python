@@ -96,3 +96,9 @@ def test_format_transcript_dispatches_and_rejects_unknown():
     assert format_transcript(DATA, "srt") == to_srt(DATA)
     with pytest.raises(ValueError, match="Unknown format"):
         format_transcript(DATA, "docx")
+
+
+def test_vtt_keeps_text_after_a_less_than_sign():
+    # A bare "<" opens a tag in WebVTT, so players drop the words after it.
+    data = {"segments": [{"start": 0, "duration": 1, "text": "5 < 6 & <I was> <i>here</i>"}]}
+    assert to_vtt(data) == "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n5 &lt; 6 & &lt;I was> <i>here</i>\n"

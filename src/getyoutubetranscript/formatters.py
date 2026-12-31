@@ -12,6 +12,7 @@ Timed text, SRT and WebVTT need per-line timing, so fetch with ``timestamps=True
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Callable, Dict, List, Mapping, Tuple
 
 from .types import Segment
@@ -107,9 +108,11 @@ def to_vtt(data: Mapping[str, Any]) -> str:
 
 
 def _escape_vtt_text(cue: str) -> str:
-    # "-->" inside cue text would be read as a timing line, so escape it.
+    # "-->" would be read as a timing line and a bare "<" as a tag that hides
+    # the words after it. <i>, <b> and <u> are real WebVTT tags and stay.
     timing, _, text = cue.partition("\n")
-    return f"{timing}\n{text.replace('-->', '--&gt;')}"
+    text = re.sub(r"<(?!/?[ibu]>)", "&lt;", text).replace("-->", "--&gt;")
+    return f"{timing}\n{text}"
 
 
 _FORMATTERS: Dict[str, Callable[[Mapping[str, Any]], str]] = {
