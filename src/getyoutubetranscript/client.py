@@ -890,12 +890,14 @@ class Client:
             video: Full or short YouTube video URL, or an 11-character video ID.
                 Required on every page.
             continuation: Continuation token from a previous response's
-                ``continuation_token``, to fetch the next page.
+                ``continuation_token``, to fetch the next page, or a comment's
+                ``replies_next_page_token``, to read its first replies (up to 10).
 
         Returns:
             dict with ``video_id``, ``comments`` (each with ``comment_id``,
-            ``link``, ``channel``, ``published_date``, ``text``, ``likes`` and
-            ``replies``), ``has_more`` (bool), and ``continuation_token``
+            ``link``, ``channel``, ``published_date``, ``text``, ``likes``,
+            ``replies`` and, when it has replies,
+            ``replies_next_page_token``), ``has_more`` (bool), and ``continuation_token``
             (``None`` on the last page).
 
         Raises:

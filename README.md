@@ -248,6 +248,17 @@ while page["has_more"]:
     page = client.get_video_comments("dQw4w9WgXcQ", continuation=page["continuation_token"])
 ```
 
+To read the replies to a comment, pass its `replies_next_page_token` as `continuation`. You get the first ones, up to 10, for 1 credit:
+
+```python
+page = client.get_video_comments("dQw4w9WgXcQ")
+top = next((c for c in page["comments"] if c.get("replies_next_page_token")), None)
+if top:
+    replies = client.get_video_comments("dQw4w9WgXcQ", continuation=top["replies_next_page_token"])
+    for reply in replies["comments"]:
+        print(reply["channel"]["handle"], reply["text"])
+```
+
 In `get_video_details`, `views` is the exact count as a digit string, while `likes` and the channel's `subscribers` are the rounded labels YouTube shows (e.g. `"19M"`). Unlike the channel lists, `get_video_comments` needs the video on every page: the continuation token does not replace it. A `GetYouTubeTranscriptError` with `code="COMMENTS_DISABLED"` (HTTP 404) means comments are turned off or the video does not exist.
 
 ### Playlists

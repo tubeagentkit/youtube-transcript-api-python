@@ -325,6 +325,7 @@ class VideoComment(TypedDict, total=False):
     text: str
     likes: str  # rounded label, e.g. "73K"
     replies: int
+    replies_next_page_token: str  # pass as continuation to read the first replies (up to 10)
 
 
 class VideoCommentsPage(_PageFields, total=False):
