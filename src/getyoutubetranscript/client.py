@@ -72,6 +72,15 @@ def _send(
     return payload
 
 
+def _user_agent(session: requests.Session) -> dict[str, str]:
+    """Name this package in our server logs, unless the caller's session already names itself."""
+    from . import __version__
+
+    if session.headers.get("User-Agent") != requests.utils.default_user_agent():
+        return {}
+    return {"User-Agent": f"getyoutubetranscript-python/{__version__}"}
+
+
 def _send_full(
     session: requests.Session,
     method: str,
@@ -96,7 +105,7 @@ def _send_full(
         response = session.request(
             method,
             url,
-            headers=headers,
+            headers={**_user_agent(session), **(headers or {})},
             params=params,
             json=json_body,
             timeout=timeout,
