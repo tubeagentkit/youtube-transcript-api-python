@@ -73,6 +73,8 @@ Every transcript also says where it came from:
 |---|---|
 | `language_code` | The caption track actually returned |
 | `requested_language` | What you asked for. If it differs from `language_code`, YouTube didn't have that language |
+| `original_language` | The language spoken in the video. If it differs from `language_code`, the text is a dub or a translation. Absent when YouTube doesn't say, or when the choice of captions didn't depend on it |
+| `automatic_caption_languages` | Present only when the text is automatic captions and the video has them in several languages, so it is probably dubbed |
 | `translated_to` | The language you passed in `translate`. Present only when you used it |
 | `caption_type` | `"manual"` (uploaded by the creator), `"auto"` (YouTube speech recognition), `"ai"` (an AI transcript, see below), or `None` if unknown |
 | `cached` | `True` when served from the stored copy rather than fetched from YouTube just now. Absent on AI transcripts |
@@ -95,6 +97,17 @@ for lang in langs["languages"]:
 ```
 
 An empty `languages` list means the video has captions turned off.
+
+### The language spoken in the video
+
+The default is English, so a Spanish talk with English captions comes back as the English translation, and a dubbed video as the dub. Pass `"original"` to get the speaker's own words without knowing the language:
+
+```python
+talk = client.get_transcript("NPE7i8wuupk", language="original")
+print(talk["language_code"])  # "es"; without language it is "en"
+```
+
+It works in batches too. If the spoken language has no captions, you get the best track there is, so check `language_code`.
 
 ### AI transcripts for videos without captions
 
@@ -450,7 +463,7 @@ Other ways to use the [GetYouTubeTranscript API](https://getyoutubetranscript.co
 - [youtube-transcript-cursor-plugin](https://github.com/tubeagentkit/youtube-transcript-cursor-plugin): YouTube Transcript Cursor plugin bundling the MCP server, skills, commands and a research agent
 - [n8n-nodes-getyoutubetranscript](https://github.com/tubeagentkit/n8n-nodes-getyoutubetranscript): YouTube transcript n8n community node, also usable as an AI Agent tool
 
-Requests carry the package name and version in the `User-Agent` header, for example `getyoutubetranscript-python/0.8.2`; a `User-Agent` set on your own `requests.Session` is kept. The package sends no other usage data.
+Requests carry the package name and version in the `User-Agent` header, for example `getyoutubetranscript-python/0.8.3`; a `User-Agent` set on your own `requests.Session` is kept. The package sends no other usage data.
 
 ## License
 

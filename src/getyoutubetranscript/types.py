@@ -29,6 +29,8 @@ class _TranscriptRequired(TypedDict):
 
 class _TranscriptFields(_TranscriptRequired, total=False):
     requested_language: str  # differs from language_code when YouTube fell back to another track
+    original_language: str  # spoken in the video; not language_code = a dub or translation; absent when YouTube does not say
+    automatic_caption_languages: List[str]  # only when automatic captions exist in several languages: probably dubbed
     caption_type: Optional[Literal["manual", "auto", "ai"]]  # creator captions, speech recognition, or AI; None = unknown
     fetched_at: Optional[str]  # ISO 8601 time the transcript was fetched from YouTube
     segments: List[Segment]  # present only when timestamps=True

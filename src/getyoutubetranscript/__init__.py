@@ -50,7 +50,7 @@ from .types import (
 )
 from .webhooks import verify_webhook_signature
 
-__version__ = "0.8.2"
+__version__ = "0.8.3"
 
 __all__ = [
     "BatchData",

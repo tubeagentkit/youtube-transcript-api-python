@@ -223,7 +223,9 @@ class Client:
         Args:
             video: Full or short YouTube video URL, or an 11-character video ID.
             language: Caption language code (e.g. ``"en"``, ``"es"``). Defaults
-                to the API's default of ``"en"`` when omitted. With an AI
+                to the API's default of ``"en"`` when omitted. ``"original"``
+                gets the language spoken in the video, not a dub or a
+                translation. With an AI
                 ``mode``, the language spoken in the video; omit it to use the
                 video's own audio language.
             timestamps: When ``True``, also return per-line timing in
@@ -259,7 +261,10 @@ class Client:
             a list of ``{"start": float, "duration": float, "text": str}``
             (seconds), one per caption line. AI transcripts also have
             ``source`` (``"ai"``) and ``duration_seconds``, and no ``cached``.
-            With ``translate`` it also has ``translated_to``.
+            With ``translate`` it also has ``translated_to``. When known, it
+            has ``original_language``, the language spoken in the video, and
+            for videos with automatic captions in several languages
+            ``automatic_caption_languages``.
 
         Raises:
             GetYouTubeTranscriptError: e.g. ``code="TRANSCRIPT_NOT_FOUND"`` (HTTP 404) if
@@ -440,7 +445,8 @@ class Client:
 
         Args:
             videos: 1-100 video URLs or 11-character IDs.
-            language: Caption language code for every video. Defaults to ``"en"``.
+            language: Caption language code for every video, or ``"original"``
+                for the language spoken in each. Defaults to ``"en"``.
             timestamps: Include per-line ``segments`` in the results.
             webhook_url: Public https URL (port 443) that receives a signed
                 ``batch.completed`` POST. Check it with
